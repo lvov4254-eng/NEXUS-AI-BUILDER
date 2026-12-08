@@ -73,15 +73,11 @@ jobs:
         run: |
           APK="app/build/outputs/apk/debug/app-debug.apk"
           test -f "$APK"
-          BADGING="$(apkanalyzer manifest application-id "$APK")"
-          echo "Package: $BADGING"
-          test "$BADGING" = "com.nexusai.app.test"
-          VERSION="$(apkanalyzer manifest version-name "$APK")"
-          echo "Version: $VERSION"
-          test "$VERSION" = "0.9.37-dragon-video"
-          CODE="$(apkanalyzer manifest version-code "$APK")"
-          echo "Version code: $CODE"
-          test "$CODE" = "74"
+          AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          test -n "$AAPT"
+          BADGING="$("$AAPT" dump badging "$APK")"
+          echo "$BADGING" | grep -F "package: name='com.nexusai.app.test' versionCode='74' versionName='0.9.37-dragon-video'"
+          echo "Verified package, versionName and versionCode with aapt."
 
       - name: Verify native Filament libraries are absent
         working-directory: source
@@ -98,4 +94,4 @@ jobs:
           name: NEXUS-AI-0.9.37-DRAGON-TEST
           path: source/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 90
