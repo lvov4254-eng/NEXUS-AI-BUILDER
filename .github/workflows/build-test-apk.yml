@@ -34,9 +34,14 @@ jobs:
           path: source
           persist-credentials: false
 
-      - name: Apply Dragon Fire material palette to the GLB model
-        working-directory: source
-        run: python3 scripts/patch_dragon_glb.py
+      - name: Install the realistic standing Dragon Fire model (CC0)
+        run: |
+          mkdir -p source/app/src/main/assets/models
+          curl --fail --location --retry 3 \
+            "https://cdn.mint.gg/owned-artifacts/94be8cac8abb096228f24f0024b47a9eef798716cd87863c041df0334c7a16f7" \
+            --output source/app/src/main/assets/models/dragon.glb
+          test "$(stat -c%s source/app/src/main/assets/models/dragon.glb)" -gt 1000000
+          echo "Installed the CC0 Red Winged Dragon GLB."
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -81,7 +86,7 @@ jobs:
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           test -n "$AAPT"
           BADGING="$("$AAPT" dump badging "$APK")"
-          echo "$BADGING" | grep -F "package: name='com.nexusai.app.test' versionCode='78' versionName='0.9.41-api37-dragon-test'"
+          echo "$BADGING" | grep -F "package: name='com.nexusai.app.test' versionCode='79' versionName='0.9.42-api37-dragon-test'"
           echo "Verified package, versionName and versionCode with aapt."
 
       - name: Verify Filament native libraries are packaged
@@ -98,7 +103,7 @@ jobs:
       - name: Upload test APK
         uses: actions/upload-artifact@v4
         with:
-          name: NEXUS-AI-0.9.41-API37-DRAGON-TEST
+          name: NEXUS-AI-0.9.42-API37-DRAGON-TEST
           path: source/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 90
