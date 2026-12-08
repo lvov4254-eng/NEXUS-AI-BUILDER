@@ -1,5 +1,5 @@
-name: Build NEXUS AI 0.9.49 test APK
-# Rebuild with the latest Dragon Fire viewport and camera framing fixes.
+name: Build NEXUS AI 0.9.50 test APK
+# Rebuild with the reserve a dedicated Dragon Fire viewport so artwork cannot overlap home controls.
 
 on:
   push:
@@ -39,7 +39,7 @@ jobs:
           python -m pip install --disable-pip-version-check numpy trimesh
           python scripts/create_nexus_dragon.py
           test "$(stat -c%s source/app/src/main/assets/models/dragon.glb)" -gt 20000
-          echo "Generated original NEXUS Dragon Fire model for 0.9.49."
+          echo "Generated original NEXUS Dragon Fire model for 0.9.50."
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -84,7 +84,7 @@ jobs:
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           test -n "$AAPT"
           BADGING="$("$AAPT" dump badging "$APK")"
-          echo "$BADGING" | grep -F "package: name='com.nexusai.app.test' versionCode='86' versionName='0.9.49-api37-dragon-test'"
+          echo "$BADGING" | grep -F "package: name='com.nexusai.app.test' versionCode='87' versionName='0.9.50-api37-dragon-test'"
           echo "Verified package, versionName and versionCode with aapt."
 
       - name: Verify Filament native libraries are packaged
@@ -101,7 +101,7 @@ jobs:
       - name: Upload test APK
         uses: actions/upload-artifact@v4
         with:
-          name: NEXUS-AI-0.9.49-API37-DRAGON-TEST
+          name: NEXUS-AI-0.9.50-API37-DRAGON-TEST
           path: source/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 90
