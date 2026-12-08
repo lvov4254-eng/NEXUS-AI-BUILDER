@@ -95,3 +95,23 @@ jobs:
           path: source/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 90
+
+      # Optional until APK_ARCHIVE_TOKEN is added to builder repository secrets.
+      - name: Publish APK to private archive
+        if: ${{ env.APK_ARCHIVE_TOKEN != '' }}
+        working-directory: source
+        env:
+          GH_TOKEN: ${{ secrets.APK_ARCHIVE_TOKEN }}
+          APK_ARCHIVE_TOKEN: ${{ secrets.APK_ARCHIVE_TOKEN }}
+          ARCHIVE_REPO: lvov4254-eng/NEXUS-AI-APK-ARCHIVE
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          VERSION="$("$AAPT" dump badging "$APK" | sed -n "s/.*versionName='\\([^']*\\)'.*/\\1/p" | head -n 1)"
+          test -n "$VERSION"
+          TAG="${VERSION}-build-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          gh release create "$TAG" "$APK#NEXUS-AI-${VERSION}.apk" \
+            --repo "$ARCHIVE_REPO" \
+            --title "NEXUS AI ${VERSION}" \
+            --notes "Automated APK archive. Source ref: ${{ inputs.source_ref || 'experiment/0.9.37-dragon-video' }}. Builder run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}."
