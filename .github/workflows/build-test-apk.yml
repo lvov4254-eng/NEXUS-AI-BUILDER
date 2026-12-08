@@ -10,7 +10,7 @@ on:
       source_ref:
         description: Private NEXUS-AI branch or tag to build
         required: true
-        default: experiment/0.9.37-dragon-video
+        default: feature/dragon-3d-renderer
         type: string
 
 permissions:
@@ -28,7 +28,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: lvov4254-eng/NEXUS-AI
-          ref: ${{ inputs.source_ref || 'experiment/0.9.37-dragon-video' }}
+          ref: ${{ inputs.source_ref || 'feature/dragon-3d-renderer' }}
           token: ${{ secrets.SOURCE_REPO_TOKEN }}
           path: source
           persist-credentials: false
@@ -76,10 +76,10 @@ jobs:
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           test -n "$AAPT"
           BADGING="$("$AAPT" dump badging "$APK")"
-          echo "$BADGING" | grep -F "package: name='com.nexusai.app.test' versionCode='74' versionName='0.9.37-dragon-video'"
+          echo "$BADGING" | grep -F "package: name='com.nexusai.app.test' versionCode='75' versionName='0.9.38-dragon-3d'"
           echo "Verified package, versionName and versionCode with aapt."
 
-      - name: Verify native Filament libraries are absent
+      - name: Verify native Filament libraries are packaged only after renderer validation
         working-directory: source
         run: |
           APK="app/build/outputs/apk/debug/app-debug.apk"
@@ -91,7 +91,7 @@ jobs:
       - name: Upload test APK
         uses: actions/upload-artifact@v4
         with:
-          name: NEXUS-AI-0.9.37-DRAGON-TEST
+          name: NEXUS-AI-0.9.38-DRAGON-3D-TEST
           path: source/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 90
@@ -116,4 +116,4 @@ jobs:
           gh release create "$TAG" "$APK#NEXUS-AI-${VERSION}.apk" \
             --repo "$ARCHIVE_REPO" \
             --title "NEXUS AI ${VERSION}" \
-            --notes "Automated APK archive. Source ref: ${{ inputs.source_ref || 'experiment/0.9.37-dragon-video' }}. Builder run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}."
+            --notes "Automated APK archive. Source ref: ${{ inputs.source_ref || 'feature/dragon-3d-renderer' }}. Builder run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}."
