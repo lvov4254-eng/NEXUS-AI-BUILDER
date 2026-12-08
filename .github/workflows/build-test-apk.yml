@@ -34,7 +34,7 @@ jobs:
           path: source
           persist-credentials: false
 
-      - name: Generate the original NEXUS Dragon Fire model
+      - name: Generate the refined original NEXUS Dragon Fire model
         run: |
           python -m pip install --disable-pip-version-check numpy trimesh
           python scripts/create_nexus_dragon.py
