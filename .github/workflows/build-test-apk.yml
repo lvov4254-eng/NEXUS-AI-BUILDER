@@ -1,0 +1,97 @@
+name: Build NEXUS AI test APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: Private NEXUS-AI branch or tag to build
+        required: true
+        default: experiment/0.9.37-dragon-video
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout builder
+        uses: actions/checkout@v4
+
+      - name: Checkout private NEXUS-AI source
+        uses: actions/checkout@v4
+        with:
+          repository: lvov4254-eng/NEXUS-AI
+          ref: ${{ inputs.source_ref }}
+          token: ${{ secrets.SOURCE_REPO_TOKEN }}
+          path: source
+          persist-credentials: false
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      # A separate CI key is used only for the .test package.
+      # The installed NEXUS AI 0.9.36 app is not replaced.
+      - name: Restore test signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: nexus-ai-builder-test-keystore-v1-ubuntu
+
+      - name: Create test signing key if missing
+        run: |
+          mkdir -p ~/.android
+          if [ ! -f ~/.android/debug.keystore ]; then
+            keytool -genkeypair -v \
+              -keystore ~/.android/debug.keystore \
+              -alias androiddebugkey \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass android -keypass android \
+              -dname "CN=NEXUS AI Builder Test,O=Android,C=US"
+          fi
+
+      - name: Run tests and build isolated test APK
+        working-directory: source
+        run: gradle testDebugUnitTest assembleDebug -PNEXUS_SIDE_BY_SIDE_TEST=true
+
+      - name: Verify isolated package and version
+        working-directory: source
+        run: |
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          test -f "$APK"
+          BADGING="$(apkanalyzer manifest application-id "$APK")"
+          echo "Package: $BADGING"
+          test "$BADGING" = "com.nexusai.app.test"
+          VERSION="$(apkanalyzer manifest version-name "$APK")"
+          echo "Version: $VERSION"
+          test "$VERSION" = "0.9.37-dragon-video"
+          CODE="$(apkanalyzer manifest version-code "$APK")"
+          echo "Version code: $CODE"
+          test "$CODE" = "74"
+
+      - name: Verify native Filament libraries are absent
+        working-directory: source
+        run: |
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          if unzip -l "$APK" | grep -Ei "lib/[^ ]*/lib(filament|gltfio)[^ ]*\\.so"; then
+            echo "::error::Unexpected native Filament library in isolated Dragon test APK"
+            exit 1
+          fi
+
+      - name: Upload test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: NEXUS-AI-0.9.37-DRAGON-TEST
+          path: source/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
