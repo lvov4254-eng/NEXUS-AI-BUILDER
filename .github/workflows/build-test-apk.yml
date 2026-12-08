@@ -1,5 +1,5 @@
 name: Build NEXUS AI 0.9.48 test APK
-# Retry after aligning the 0.9.48 test version in Gradle and workflow.
+# Rebuild with the latest Dragon Fire viewport and camera framing fixes.
 
 on:
   push:
