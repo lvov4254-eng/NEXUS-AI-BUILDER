@@ -1,6 +1,10 @@
 name: Build NEXUS AI test APK
 
 on:
+  push:
+    branches: [ main ]
+    paths:
+      - ".github/workflows/build-test-apk.yml"
   workflow_dispatch:
     inputs:
       source_ref:
@@ -24,7 +28,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: lvov4254-eng/NEXUS-AI
-          ref: ${{ inputs.source_ref }}
+          ref: ${{ inputs.source_ref || 'experiment/0.9.37-dragon-video' }}
           token: ${{ secrets.SOURCE_REPO_TOKEN }}
           path: source
           persist-credentials: false
