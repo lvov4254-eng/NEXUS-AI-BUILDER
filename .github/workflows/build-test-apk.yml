@@ -1,5 +1,5 @@
-name: Build NEXUS AI 0.9.45 test APK
-# Retry after aligning the 0.9.45 test version in Gradle and workflow.
+name: Build NEXUS AI 0.9.46 test APK
+# Retry after aligning the 0.9.46 test version in Gradle and workflow.
 
 on:
   push:
@@ -86,7 +86,7 @@ jobs:
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           test -n "$AAPT"
           BADGING="$("$AAPT" dump badging "$APK")"
-          echo "$BADGING" | grep -F "package: name='com.nexusai.app.test' versionCode='82' versionName='0.9.45-api37-dragon-test'"
+          echo "$BADGING" | grep -F "package: name='com.nexusai.app.test' versionCode='83' versionName='0.9.46-api37-dragon-test'"
           echo "Verified package, versionName and versionCode with aapt."
 
       - name: Verify Filament native libraries are packaged
@@ -103,7 +103,7 @@ jobs:
       - name: Upload test APK
         uses: actions/upload-artifact@v4
         with:
-          name: NEXUS-AI-0.9.45-API37-DRAGON-TEST
+          name: NEXUS-AI-0.9.46-API37-DRAGON-TEST
           path: source/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 90
