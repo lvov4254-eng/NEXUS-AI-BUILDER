@@ -1,4 +1,5 @@
 name: Build NEXUS AI test APK
+# Retry after removing duplicate Kotlin Android plugin from API 37 source.
 
 on:
   push:
