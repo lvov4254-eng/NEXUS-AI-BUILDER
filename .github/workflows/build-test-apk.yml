@@ -1,5 +1,5 @@
 name: Build NEXUS AI 0.9.45 test APK
-# Retry after removing duplicate Kotlin Android plugin and legacy Kotlin options DSL.
+# Retry after aligning the 0.9.45 test version in Gradle and workflow.
 
 on:
   push:
