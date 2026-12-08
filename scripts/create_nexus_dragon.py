@@ -14,12 +14,31 @@ def link(n,a,b,r,mat=black,tip=False):
  m=(trimesh.creation.cone(radius=r,height=np.linalg.norm(d),sections=12) if tip else trimesh.creation.cylinder(radius=r,height=np.linalg.norm(d),sections=12))
  m.apply_transform(trimesh.geometry.align_vectors([0,0,1],d)); m.apply_translation((a+b)/2); add(m,n,mat)
 def wing(side):
- p=np.array([[.08,.52,.02],[.45,.86,.03],[.98,1.02,.02],[.80,.60,.03],[1.13,.48,.02],[.76,.28,.02],[.88,-.05,.02],[.48,.10,.02],[.20,-.12,.02]])
- p[:,0]*=side
- add(trimesh.Trimesh(vertices=p,faces=[[0,i,i+1] for i in range(1,len(p)-1)],process=False),f"Membrane {side}",red)
- root=[.08*side,.52,.055]
- for j,k in enumerate([2,4,6,8]): link(f"Wing bone {side}-{j}",root,[p[k,0],p[k,1],.10],.022)
- link(f"Fire vein {side}",[.35*side,.62,.08],[.95*side,.92,.08],.009,ember)
+ # Broad swept wing with a gently arched 3D membrane.
+ root=np.array([.06*side,.48,.055])
+ tips=np.array([
+  [.38,.91,.02],[.92,1.18,.015],[1.28,1.08,.01],
+  [1.12,.76,.005],[1.30,.57,-.005],[1.02,.38,-.005],
+  [1.10,.10,-.01],[.73,.19,.005],[.40,-.02,.02]
+ ],dtype=float)
+ tips[:,0]*=side
+ verts=[root.tolist()]
+ faces=[]
+ for j,p in enumerate(tips):
+  mid=(root+p)/2
+  mid[2]+=.085+(.025 if j%2==0 else 0)
+  mid[0]+=.025*side
+  idx=len(verts)
+  verts.extend([mid.tolist(),p.tolist()])
+  faces.append([0,idx,idx+1])
+ membrane=trimesh.Trimesh(vertices=np.array(verts),faces=np.array(faces),process=False)
+ add(membrane,f"Curved crimson wing membrane {side}",red)
+ for j,k in enumerate([1,3,5,7,8]):
+  end=tips[k]
+  link(f"Raised wing spar {side}-{j}",root,end,.027 if j<3 else .020,iron)
+  ball(f"Wing joint {side}-{j}",end+np.array([0,0,.025]),(.035,.035,.025),ember if j==0 else iron)
+ link(f"Fire vein {side}",[.34*side,.65,.14],[1.08*side,1.02,.10],.012,ember)
+
 # Armored upright dragon, front toward camera
 ball("Torso",(0,-.05,0),(.29,.48,.25)); ball("Chest armor",(0,-.22,.19),(.22,.34,.13),iron); ball("Shoulders",(0,.36,0),(.30,.22,.22))
 link("Neck",(0,.30,0),(0,.82,.02),.14); ball("Head",(0,.91,.03),(.22,.20,.19)); ball("Muzzle",(0,.82,.22),(.16,.10,.16)); ball("Jaw",(0,.75,.18),(.14,.055,.13))
