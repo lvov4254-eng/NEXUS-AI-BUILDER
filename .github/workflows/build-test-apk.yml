@@ -1,5 +1,5 @@
-name: Build NEXUS AI 0.9.51 Dragon Fire test APK
-# Rebuild with the reserve a dedicated Dragon Fire viewport so artwork cannot overlap home controls.
+name: Build NEXUS AI 0.9.51 Dragon Fire test APK (Kotlin 2.4.21)
+# Rebuild after aligning the Kotlin compiler with Firebase Auth metadata.
 
 on:
   push:
@@ -53,7 +53,7 @@ jobs:
           gradle-version: "9.3.1"
 
       # A separate CI key is used only for the .test package.
-      # The installed NEXUS AI 0.9.36 app is not replaced.
+      # The installed NEXUS AI app is not replaced.
       - name: Restore test signing key
         uses: actions/cache@v4
         with:
