@@ -11,7 +11,7 @@ on:
       source_ref:
         description: Private NEXUS-AI branch or tag to build
         required: true
-        default: experiment/dragon-fire-0.9.53
+        default: experiment/dragon-fire-0.9.52
         type: string
 
 permissions:
@@ -29,7 +29,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: lvov4254-eng/NEXUS-AI
-          ref: ${{ inputs.source_ref || 'experiment/dragon-fire-0.9.53' }}
+          ref: ${{ inputs.source_ref || 'experiment/dragon-fire-0.9.52' }}
           token: ${{ secrets.SOURCE_REPO_TOKEN }}
           path: source
           persist-credentials: false
@@ -126,4 +126,4 @@ jobs:
           gh release create "$TAG" "$APK#NEXUS-AI-${VERSION}.apk" \
             --repo "$ARCHIVE_REPO" \
             --title "NEXUS AI ${VERSION}" \
-            --notes "Automated APK archive. Source ref: ${{ inputs.source_ref || 'experiment/dragon-fire-0.9.53' }}. Builder run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}."
+            --notes "Automated APK archive. Source ref: ${{ inputs.source_ref || 'experiment/dragon-fire-0.9.52' }}. Builder run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}."
