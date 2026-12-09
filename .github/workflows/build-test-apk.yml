@@ -1,5 +1,5 @@
 name: Build NEXUS AI 0.9.52 Dragon Fire test APK (Kotlin 2.4.21)
-# Rebuild after aligning the Kotlin compiler with Firebase Auth metadata.
+# Rebuild for the corrected SceneView GLB loader and responsive Dragon Fire framing.
 
 on:
   push:
