@@ -34,12 +34,47 @@ jobs:
           path: source
           persist-credentials: false
 
-      - name: Prepare the approved Dragon Fire GLB materials
+      - name: Download and validate the selected Fire Dragon GLB
         run: |
-          cd source
-          python scripts/patch_dragon_glb.py
-          test "$(stat -c%s app/src/main/assets/models/dragon.glb)" -gt 20000
-          echo "Prepared the existing rigged Dragon Fire GLB; no replacement model is generated."
+          set -euo pipefail
+          MODEL="source/app/src/main/assets/models/dragon.glb"
+          mkdir -p "$(dirname "$MODEL")"
+          curl -fL --retry 3 --retry-all-errors --connect-timeout 20 --max-time 180 \
+            "https://vinish-models.pages.dev/dragons/fire-dragon.glb" -o "$MODEL"
+          test "$(stat -c%s "$MODEL")" -gt 2000000
+          python3 - "$MODEL" <<'PY'
+          import json, struct, sys
+          path = sys.argv[1]
+          data = open(path, "rb").read()
+          if data[:4] != b"glTF":
+              raise SystemExit("Downloaded asset is not a GLB file")
+          version, declared_length = struct.unpack_from("<II", data, 4)
+          if version != 2 or declared_length != len(data):
+              raise SystemExit("Invalid GLB version or file length")
+          offset = 12
+          document = None
+          while offset + 8 <= len(data):
+              chunk_length, chunk_type = struct.unpack_from("<II", data, offset)
+              offset += 8
+              chunk = data[offset:offset + chunk_length]
+              offset += chunk_length
+              if chunk_type == 0x4E4F534A:
+                  document = json.loads(chunk.decode("utf-8").rstrip(" \\t\\r\\n\\0"))
+                  break
+          if document is None:
+              raise SystemExit("GLB JSON chunk is missing")
+          names = {item.get("name") for item in document.get("animations", [])}
+          required = {"Idle", "Walk", "Fly", "Roar", "Attack"}
+          if not required.issubset(names):
+              raise SystemExit(f"Expected dragon animation clips missing: {sorted(required - names)}")
+          print(f"Validated Fire Dragon GLB: {len(document.get('meshes', []))} meshes, animation clips: {', '.join(sorted(names))}")
+          PY
+          cat > source/app/src/main/assets/THIRD_PARTY_NOTICES.txt <<'EOF'
+          Fire Dragon by vinish.dev
+          https://vinish.dev/free-3d-models/
+          Licensed under Creative Commons Attribution 4.0 (CC BY 4.0).
+          The model is included in the NEXUS AI app and may be modified.
+          EOF
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
