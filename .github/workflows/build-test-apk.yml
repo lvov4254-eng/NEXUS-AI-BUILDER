@@ -1,5 +1,5 @@
-name: Build NEXUS AI 0.9.69 Dragon Fire recovery test APK (Kotlin 2.4.21)
-# Rebuild for the corrected SceneView GLB loader and responsive Dragon Fire framing.
+name: Build NEXUS AI 0.9.70 responsive Dragon Fire test APK (Kotlin 2.4.21)
+# Rebuild with camera-space bounds fitting against the measured viewport in both orientations.
 
 on:
   push:
@@ -119,7 +119,7 @@ jobs:
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           test -n "$AAPT"
           BADGING="$("$AAPT" dump badging "$APK")"
-          echo "$BADGING" | grep -F "package: name='com.nexusai.app.test' versionCode='108' versionName='0.9.69-api37-dragon-test'"
+          echo "$BADGING" | grep -F "package: name='com.nexusai.app.test' versionCode='109' versionName='0.9.70-api37-dragon-test'"
           echo "Verified package, versionName and versionCode with aapt."
 
       - name: Verify Filament native libraries are packaged
@@ -136,7 +136,7 @@ jobs:
       - name: Upload test APK
         uses: actions/upload-artifact@v4
         with:
-          name: NEXUS-AI-0.9.69-DRAGON-TEST
+          name: NEXUS-AI-0.9.70-DRAGON-TEST
           path: source/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 90
