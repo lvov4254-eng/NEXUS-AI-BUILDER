@@ -1,4 +1,4 @@
-name: Build NEXUS AI 0.9.51 Dragon Fire test APK (Kotlin 2.4.21)
+name: Build NEXUS AI 0.9.52 Dragon Fire test APK (Kotlin 2.4.21)
 # Rebuild after aligning the Kotlin compiler with Firebase Auth metadata.
 
 on:
@@ -11,7 +11,7 @@ on:
       source_ref:
         description: Private NEXUS-AI branch or tag to build
         required: true
-        default: experiment/dragon-fire-0.9.51
+        default: experiment/dragon-fire-0.9.52
         type: string
 
 permissions:
@@ -34,12 +34,12 @@ jobs:
           path: source
           persist-credentials: false
 
-      - name: Generate the refined original NEXUS Dragon Fire model
+      - name: Prepare the approved Dragon Fire GLB materials
         run: |
-          python -m pip install --disable-pip-version-check numpy trimesh
-          python scripts/create_nexus_dragon.py
-          test "$(stat -c%s source/app/src/main/assets/models/dragon.glb)" -gt 20000
-          echo "Generated original NEXUS Dragon Fire model for 0.9.51."
+          cd source
+          python scripts/patch_dragon_glb.py
+          test "$(stat -c%s app/src/main/assets/models/dragon.glb)" -gt 20000
+          echo "Prepared the existing rigged Dragon Fire GLB; no replacement model is generated."
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -84,7 +84,7 @@ jobs:
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           test -n "$AAPT"
           BADGING="$("$AAPT" dump badging "$APK")"
-          echo "$BADGING" | grep -F "package: name='com.nexusai.app.test' versionCode='90' versionName='0.9.51-api37-dragon-test'"
+          echo "$BADGING" | grep -F "package: name='com.nexusai.app.test' versionCode='91' versionName='0.9.52-api37-dragon-test'"
           echo "Verified package, versionName and versionCode with aapt."
 
       - name: Verify Filament native libraries are packaged
@@ -101,7 +101,7 @@ jobs:
       - name: Upload test APK
         uses: actions/upload-artifact@v4
         with:
-          name: NEXUS-AI-0.9.51-DRAGON-TEST
+          name: NEXUS-AI-0.9.52-DRAGON-TEST
           path: source/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 90
