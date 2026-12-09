@@ -1,5 +1,6 @@
 name: Build NEXUS AI 0.9.73 responsive Dragon Fire test APK (Kotlin 2.4.21)
 # Build Dragon Fire companion with offline sounds, touch/voice commands and orientation-aware GLBs.
+# Rebuild after correcting Compose imports in the private source branch.
 
 on:
   push:
